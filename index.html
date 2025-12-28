@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>👻pick your poison</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+    background:black;
+    color:#7f1d1d;
+    font-family:'Courier New', monospace;
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+/* MAIN TEXT */
+#msg{
+    font-size:3rem;
+    text-align:center;
+    text-shadow:0 0 15px red;
+    animation:glitch 2s infinite;
+    z-index:2;
+}
+
+/* GLITCH */
+@keyframes glitch{
+    0%{transform:translate(0)}
+    20%{transform:translate(-3px,2px)}
+    40%{transform:translate(3px,-2px)}
+    60%{transform:translate(-2px,1px)}
+    80%{transform:translate(2px,-1px)}
+    100%{transform:translate(0)}
+}
+
+/* GHOST */
+#ghost{
+    position:absolute;
+    font-size:150px;
+    top:50%;
+    left:-400px;
+    opacity:0;
+    transition:all .15s ease;
+    z-index:3;
+}
+
+.jumpscare{
+    left:50%!important;
+    transform:translate(-50%,-50%) scale(2.6);
+    opacity:1!important;
+}
+
+/* SHADOW FOLLOWER */
+#shadow{
+    position:absolute;
+    width:120px;
+    height:120px;
+    border-radius:50%;
+    background:rgba(0,0,0,0.7);
+    filter:blur(30px);
+    pointer-events:none;
+    z-index:1;
+}
+
+/* SHAKE + FLASH */
+.shake{animation:shake .1s infinite}
+@keyframes shake{
+    0%{transform:translate(0)}
+    25%{transform:translate(12px,12px)}
+    50%{transform:translate(-12px,-12px)}
+    75%{transform:translate(12px,-12px)}
+    100%{transform:translate(0)}
+}
+
+.flash{animation:flash .1s infinite}
+@keyframes flash{
+    0%{background:black}
+    50%{background:#300}
+    100%{background:black}
+}
+
+/* COUNTDOWN */
+#countdown{
+    position:absolute;
+    bottom:10%;
+    font-size:1.5rem;
+    opacity:.8;
+}
+
+/* DISCLAIMER */
+#disclaimer{
+    position:absolute;
+    bottom:5px;
+    font-size:.7rem;
+    opacity:.4;
+}
+</style>
+</head>
+
+<body>
+
+<div id="msg">CLICK TO ENTER</div>
+<div id="ghost">👻</div>
+<div id="shadow"></div>
+<div id="countdown"></div>
+<div id="disclaimer">Fictional haunted prank — not real</div>
+
+<audio id="laugh" src="laugh.mp3" loop></audio>
+<audio id="whisper" src="whisper.mp3" loop></audio>
+
+<script>
+const messages=[
+ "DON'T TURN AROUND",
+ "YOU WERE WARNED",
+ "IT FOLLOWED YOU HERE",
+ "WHY ARE YOU STILL WATCHING",
+ "THE HOUSE IS NOT EMPTY",
+ "IT'S ALREADY TOO LATE"
+];
+
+const msg=document.getElementById("msg");
+const ghost=document.getElementById("ghost");
+const shadow=document.getElementById("shadow");
+const laugh=document.getElementById("laugh");
+const whisper=document.getElementById("whisper");
+const countdown=document.getElementById("countdown");
+
+let started=false;
+let time=15;
+
+// Start
+document.body.addEventListener("click",()=>{
+ if(started) return;
+ started=true;
+
+ document.documentElement.requestFullscreen?.();
+ laugh.volume=0.5;
+ whisper.volume=0.4;
+ laugh.play();
+ whisper.play();
+
+ startCountdown();
+}, {once:true});
+
+// Message change
+setInterval(()=>{
+ msg.textContent=messages[Math.floor(Math.random()*messages.length)];
+},2200);
+
+// Ghost jumpscare
+setInterval(()=>{
+ ghost.classList.add("jumpscare");
+ document.body.classList.add("shake","flash");
+ navigator.vibrate?.([200,100,200]);
+
+ setTimeout(()=>{
+   ghost.classList.remove("jumpscare");
+   document.body.classList.remove("shake","flash");
+ },300);
+},6000+Math.random()*4000);
+
+// Cursor shadow
+document.addEventListener("mousemove",e=>{
+ shadow.style.left=e.pageX-60+"px";
+ shadow.style.top=e.pageY-60+"px";
+});
+
+// Countdown illusion
+function startCountdown(){
+ countdown.textContent="EVENT IN: "+time;
+ let int=setInterval(()=>{
+   time--;
+   countdown.textContent="EVENT IN: "+time;
+   if(time<=0){
+     countdown.textContent="THE HAUNTING HAS BEGUN";
+     clearInterval(int);
+   }
+ },1000);
+}
+
+// Tab flicker
+setInterval(()=>{
+ document.title = Math.random()>0.5 ? "DON'T LOOK" : "DO NOT CLOSE";
+},1000);
+</script>
+
+</body>
+</html>
